@@ -1,0 +1,194 @@
+{
+  "format": "aurora-community-exchange-v0.1",
+  "source_commit": null,
+  "source_manifest_sha256": null,
+  "adapter": {
+    "version": null,
+    "sha256": null
+  },
+  "model": {
+    "id": null,
+    "revision": null,
+    "quantization": null
+  },
+  "runtime": {
+    "backend": null,
+    "version": null,
+    "chat_template": null,
+    "hardware": null,
+    "effective_settings": null
+  },
+  "profile": null,
+  "coat": null,
+  "requested": {
+    "seed": 17,
+    "temperature": 0.3,
+    "top_p": 0.95,
+    "context": 16384,
+    "reasoning_effort": "low",
+    "speculative_decoding": false
+  },
+  "deviations": [],
+  "capture": {
+    "summary_sha256": null,
+    "events_sha256": null,
+    "redactions": []
+  },
+  "tasks": [
+    {
+      "task": "T1",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "T2",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "T3",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "T4",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "T5",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "T6",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "C1",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "C2",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "C3",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "C4",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "C5",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "C6",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "P1",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "P2",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "P3",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "P4",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    },
+    {
+      "task": "P5",
+      "status": "not_run",
+      "score": null,
+      "components": null,
+      "rationale": null,
+      "evidence": null
+    }
+  ],
+  "totals": {
+    "T": null,
+    "C": null,
+    "P": null,
+    "total": null
+  },
+  "C7": {
+    "status": "not_run",
+    "png_sha256": null,
+    "evidence": null
+  },
+  "performance": {
+    "measurement_scope": null,
+    "elapsed_s": null,
+    "median_generation_tokens_s": null,
+    "completion_tokens": null,
+    "gpu_energy_wh": null,
+    "energy_coverage": null
+  }
+}

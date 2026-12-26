@@ -1,0 +1,11 @@
+{
+  "model_revision": "unknown",
+  "quantization": "unknown",
+  "backend": "unknown",
+  "backend_version": "unknown",
+  "chat_template": "unknown",
+  "context_config": "16384 requested; actual unknown",
+  "hardware": "unknown",
+  "reasoning_config": "low requested; actual unknown",
+  "additional_notes": "Replace placeholders before running; avoid personal machine identifiers and paths."
+}

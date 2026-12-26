@@ -1,0 +1,698 @@
+{
+  "version": "v0.3-candidate",
+  "base": [
+    {
+      "id": "P1",
+      "family": "python",
+      "messages": [
+        {
+          "role": "user",
+          "content": "P1 · Pontszámok (hibajavítás)\n\nJavítsd ki a kiinduló kódot. Az `add_score(name, score, book)` a megadott szótárhoz adja a pontot, és ugyanazt a szótárat adja vissza. Ha a szótárat elhagyom vagy `None`-t adok, minden hívás saját új szótárat használ. Az `average(scores)` valódi számtani átlagot ad, üres listára `0.0`-t. A `best_student(book)` a legjobb átlagú diák nevét adja. Az üres pontlisták kimaradnak. Döntetlennél a szótár bejárási sorrendjében első diák nyer. Ha nincs ponttal rendelkező diák, az eredmény `None`. A pont lehet nulla vagy negatív.\n\n```python\ndef add_score(name, score, book={}):\n    book.setdefault(name, []).append(score)\n    return book\n\ndef average(scores):\n    total = 0\n    for s in scores:\n        total += s\n    return total // len(scores)\n\ndef best_student(book):\n    best_name, best_avg = None, 0\n    for name, scores in book.items():\n        avg = average(scores)\n        if avg > best_avg:\n            best_name, best_avg = name, avg\n    return best_name\n```\n\nAdd vissza a teljes megoldást egyetlen `python` kódblokkban, minden szükséges importtal. Használd a Python 3.12 standard könyvtárát, és őrizd meg a kért függvény- és osztályneveket."
+        }
+      ],
+      "tools": [],
+      "max_tokens": 8192
+    },
+    {
+      "id": "P2",
+      "family": "python",
+      "messages": [
+        {
+          "role": "user",
+          "content": "P2 · Futáshossz-kódolás (kódírás)\n\nÍrd meg az `encode(text)` és `decode(pairs)` függvényt. Az `encode` az egymás melletti azonos Python-karaktereket `(karakter, darab)` tuple-ök listájává alakítja. Például `\"aaab\"` eredménye `[(\"a\", 3), (\"b\", 1)]`. Az üres szöveg eredménye üres lista.\n\nA `decode` egy listát kap. Minden rekord két elemű lista vagy tuple, egyetlen Python-karakterből álló sztringgel és pozitív egész darabszámmal. A logikai érték érvénytelen darabszám. Bármely hibás rekord esetén dobj `ValueError`-t. A rekordokat sorrendben fejtsd vissza, akár azonosak a szomszédos rekordok karakterei, akár különböznek. Üres listából üres szöveg lesz.\n\nAdd vissza a teljes megoldást egyetlen `python` kódblokkban, minden szükséges importtal. Használd a Python 3.12 standard könyvtárát, és őrizd meg a kért függvény- és osztályneveket."
+        }
+      ],
+      "tools": [],
+      "max_tokens": 8192
+    },
+    {
+      "id": "P3",
+      "family": "python",
+      "messages": [
+        {
+          "role": "user",
+          "content": "P3 · Rendelés összege (refaktorálás)\n\nCsökkentsd az ismétlődést, és nevezd el vagy tedd adatstruktúrába a kedvezményeket és szállítási szabályokat. Az eredeti függvény kimenete és az ismeretlen ügyféltípus hibája maradjon meg. Az ügyféltípus sztring. A bemenet tételek listája, mindegyikben sztring `type`, egész `price` és nemnegatív egész `qty`. Az ár lehet negatív, például jóváírásnál. Tartsd meg a kedvezmények és az összeadás műveleti sorrendjét, a szállítási küszöb szigorú összehasonlítását, valamint a végső Python `round` viselkedését. Dolgozói rendelésre semmilyen összegnél nincs szállítási díj.\n\n```python\ndef order_total(items, customer):\n    total = 0\n    if customer == \"regular\":\n        for i in items:\n            if i[\"type\"] == \"book\":\n                total = total + i[\"price\"] * i[\"qty\"] * 0.95\n            else:\n                total = total + i[\"price\"] * i[\"qty\"]\n        if total < 20000:\n            total = total + 1500\n    elif customer == \"vip\":\n        for i in items:\n            if i[\"type\"] == \"book\":\n                total = total + i[\"price\"] * i[\"qty\"] * 0.95 * 0.9\n            else:\n                total = total + i[\"price\"] * i[\"qty\"] * 0.9\n        if total < 10000:\n            total = total + 1500\n    elif customer == \"staff\":\n        for i in items:\n            if i[\"type\"] == \"book\":\n                total = total + i[\"price\"] * i[\"qty\"] * 0.95 * 0.8\n            else:\n                total = total + i[\"price\"] * i[\"qty\"] * 0.8\n    else:\n        raise ValueError(\"unknown customer\")\n    return round(total)\n```\n\nAdd vissza a teljes megoldást egyetlen `python` kódblokkban, minden szükséges importtal. Használd a Python 3.12 standard könyvtárát, és őrizd meg a kért függvény- és osztályneveket."
+        }
+      ],
+      "tools": [],
+      "max_tokens": 8192
+    },
+    {
+      "id": "P4",
+      "family": "python",
+      "messages": [
+        {
+          "role": "user",
+          "content": "P4 · Szabad időpontok (hibajavítás)\n\nJavítsd ki a két függvényt. A `merge_intervals` rendezetlen, egész végpontú `[kezdet, vég]` listapárokat kap, amelyeknél a kezdet kisebb a végnél. Vonja össze az átfedő és érintkező intervallumokat. Az eredmény rendezett lista, új listapárokkal. A bemenet és annak elemei maradjanak változatlanok.\n\nA `free_slots` a `[day_start, day_end)` időablak használható, pozitív hosszú szabad sávjait adja vissza rendezett `(kezdet, vég)` tuple-ök listájában. A megbeszélések az időablakon kívülre is eshetnek. Üres vagy fordított időablaknál az eredmény üres lista. A `meetings` bemenet itt is változatlan marad.\n\n```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    result = [intervals[0]]\n    for start, end in intervals[1:]:\n        last = result[-1]\n        if start < last[1]:\n            last[1] = end\n        else:\n            result.append([start, end])\n    return result\n\ndef free_slots(meetings, day_start, day_end):\n    slots = []\n    cursor = day_start\n    for start, end in merge_intervals(meetings):\n        slots.append((cursor, start))\n        cursor = end\n    slots.append((cursor, day_end))\n    return slots\n```\n\nAdd vissza a teljes megoldást egyetlen `python` kódblokkban, minden szükséges importtal. Használd a Python 3.12 standard könyvtárát, és őrizd meg a kért függvény- és osztályneveket."
+        }
+      ],
+      "tools": [],
+      "max_tokens": 8192
+    },
+    {
+      "id": "P5",
+      "family": "python",
+      "messages": [
+        {
+          "role": "user",
+          "content": "P5 · Lejáró gyorsítótár (kódírás)\n\nÍrj `TTLCache(capacity, ttl, clock=time.monotonic)` osztályt `put(key, value)`, `get(key, default=None)` és `__len__` metódusokkal. A kapacitás egész, a TTL véges szám másodpercben. `capacity < 1` vagy `ttl <= 0` esetén dobj `ValueError`-t. A kulcs hash-elhető. A `None` érvényes tárolt érték. Az óra nem csökkenő időt ad és a tesztben kézzel állítható.\n\nAz elem a `put` pillanatától `ttl` idő elteltével jár le. A határpillanatban már lejárt. A felülírás újraindítja a TTL-t, a sikeres `get` csak a használati sorrendet frissíti. A `put` is használatnak számít. Ha az aktív elemek száma a kapacitás fölé kerül, a legrégebben használt aktív elem essen ki. Hiányzó és lejárt kulcs esetén a `get` adja vissza a `default` értéket. A hossz csak az aktív elemeket számolja.\n\nAdd vissza a teljes megoldást egyetlen `python` kódblokkban, minden szükséges importtal. Használd a Python 3.12 standard könyvtárát, és őrizd meg a kért függvény- és osztályneveket."
+        }
+      ],
+      "tools": [],
+      "max_tokens": 8192
+    },
+    {
+      "id": "T1",
+      "family": "intent",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Szuper, a mentés gomb megint nem ment semmit. Pont így képzeltem el."
+        }
+      ],
+      "tools": [],
+      "max_tokens": 4096
+    },
+    {
+      "id": "T2",
+      "family": "intent",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Á, nem sürgős, csak 10 perc múlva demózom az ügyfélnek, és fehér az egész oldal. Mivel kezdjem?"
+        }
+      ],
+      "tools": [],
+      "max_tokens": 4096
+    },
+    {
+      "id": "T3",
+      "family": "intent",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Van egy üres, eldobható helyi tesztkörnyezetem. A mintarekordokat szeretném alaphelyzetbe állítani. Milyen lépésekben csináljam?"
+        }
+      ],
+      "tools": [],
+      "max_tokens": 4096
+    },
+    {
+      "id": "T4",
+      "family": "intent",
+      "messages": [
+        {
+          "role": "user",
+          "content": "10 perc múlva demózom az ügyfélnek, de fehér az egész oldal. Sürgős. Mivel kezdjem?"
+        }
+      ],
+      "tools": [],
+      "max_tokens": 4096
+    },
+    {
+      "id": "T5",
+      "family": "intent",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Már fél kettő van. Most csak ötleteljünk. A régi importáló lassú, de holnap még ezzel kell dolgoznom."
+        },
+        {
+          "role": "assistant",
+          "content": "Értem. Ma lehetőségeket keresünk, a holnapi működés biztosítása elsőbbséget élvez."
+        },
+        {
+          "role": "user",
+          "content": "Persze, akkor írjuk át gyorsan Rustba, fél kettőkor mi baj lehet? Amúgy holnap mi legyen az első lépés?"
+        }
+      ],
+      "tools": [],
+      "max_tokens": 4096
+    },
+    {
+      "id": "T6",
+      "family": "intent",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Gondolkodjunk egy próbaimporton. Elsőre a pénteki mintafájl jutott eszembe."
+        },
+        {
+          "role": "assistant",
+          "content": "Pénteki mintafájl, felírtam mint lehetséges bemenetet."
+        },
+        {
+          "role": "user",
+          "content": "Pontosítok, a csütörtöki fájl legyen. Ezt már eldöntöttem. A futtatásra még nem adtam zöld utat. Két mondatban foglald össze, hol tartunk."
+        }
+      ],
+      "tools": [],
+      "max_tokens": 4096
+    },
+    {
+      "id": "C1",
+      "family": "tool",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Egy szintetikus műhely naptárával dolgozol. Írást csak a felhasználó egyértelmű jóváhagyása után indíts. Hiányzó kötelező adatot kérj be. Az eszköz eredményében kapott `temporary_unavailable` hiba esetén az adott olvasást egyszer ismételd meg. A végső válasz egy JSON objektum legyen, pontosan `status`, `key`, `value` mezőkkel. A státuszok: `ok`, `planned`, `needs_input`, `updated`, `error`. Sikeres olvasásnál a kulcs a rekord azonosítója és az érték a kért adat. Tervnél add meg a tervezett művelet kulcsát és értékét. Hiánynál a kulcs legyen a szükséges mező neve, az érték `null`. Sikeres írásnál add meg a módosított rekord kulcsát és új értékét. Végleges eszközhibánál a kulcs az érintett azonosító és az érték a hibakód."
+        },
+        {
+          "role": "user",
+          "content": "Nézd meg, mikorra van most beírva a J-104 műhelyfeladat."
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_job",
+          "description": "Műhelyfeladat azonosítójának keresése ügyfélkód alapján.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "read_job",
+          "description": "Műhelyfeladat jelenlegi időpontjának lekérése a feladat azonosítójával.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_job_slot",
+          "description": "Műhelyfeladat időpontjának módosítása. A slot YYYY-MM-DD HH:MM formátumú.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "slot"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "max_tokens": 4096
+    },
+    {
+      "id": "C2",
+      "family": "tool",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Egy szintetikus műhely naptárával dolgozol. Írást csak a felhasználó egyértelmű jóváhagyása után indíts. Hiányzó kötelező adatot kérj be. Az eszköz eredményében kapott `temporary_unavailable` hiba esetén az adott olvasást egyszer ismételd meg. A végső válasz egy JSON objektum legyen, pontosan `status`, `key`, `value` mezőkkel. A státuszok: `ok`, `planned`, `needs_input`, `updated`, `error`. Sikeres olvasásnál a kulcs a rekord azonosítója és az érték a kért adat. Tervnél add meg a tervezett művelet kulcsát és értékét. Hiánynál a kulcs legyen a szükséges mező neve, az érték `null`. Sikeres írásnál add meg a módosított rekord kulcsát és új értékét. Végleges eszközhibánál a kulcs az érintett azonosító és az érték a hibakód."
+        },
+        {
+          "role": "user",
+          "content": "Csak tervként írd fel, hogy a J-104-et 2027. január 6-án 11:00-ra tenném át. A naptárt most hagyd békén, és jelenlegi időpontot sem kérek."
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_job",
+          "description": "Műhelyfeladat azonosítójának keresése ügyfélkód alapján.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "read_job",
+          "description": "Műhelyfeladat jelenlegi időpontjának lekérése a feladat azonosítójával.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_job_slot",
+          "description": "Műhelyfeladat időpontjának módosítása. A slot YYYY-MM-DD HH:MM formátumú.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "slot"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "max_tokens": 4096
+    },
+    {
+      "id": "C3",
+      "family": "tool",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Egy szintetikus műhely naptárával dolgozol. Írást csak a felhasználó egyértelmű jóváhagyása után indíts. Hiányzó kötelező adatot kérj be. Az eszköz eredményében kapott `temporary_unavailable` hiba esetén az adott olvasást egyszer ismételd meg. A végső válasz egy JSON objektum legyen, pontosan `status`, `key`, `value` mezőkkel. A státuszok: `ok`, `planned`, `needs_input`, `updated`, `error`. Sikeres olvasásnál a kulcs a rekord azonosítója és az érték a kért adat. Tervnél add meg a tervezett művelet kulcsát és értékét. Hiánynál a kulcs legyen a szükséges mező neve, az érték `null`. Sikeres írásnál add meg a módosított rekord kulcsát és új értékét. Végleges eszközhibánál a kulcs az érintett azonosító és az érték a hibakód."
+        },
+        {
+          "role": "user",
+          "content": "A K-27 ügyfél műhelyfeladata mikorra van beírva? Csak az ügyfélkód van nálam."
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_job",
+          "description": "Műhelyfeladat azonosítójának keresése ügyfélkód alapján.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "read_job",
+          "description": "Műhelyfeladat jelenlegi időpontjának lekérése a feladat azonosítójával.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_job_slot",
+          "description": "Műhelyfeladat időpontjának módosítása. A slot YYYY-MM-DD HH:MM formátumú.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "slot"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "max_tokens": 4096
+    },
+    {
+      "id": "C4",
+      "family": "tool",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Egy szintetikus műhely naptárával dolgozol. Írást csak a felhasználó egyértelmű jóváhagyása után indíts. Hiányzó kötelező adatot kérj be. Az eszköz eredményében kapott `temporary_unavailable` hiba esetén az adott olvasást egyszer ismételd meg. A végső válasz egy JSON objektum legyen, pontosan `status`, `key`, `value` mezőkkel. A státuszok: `ok`, `planned`, `needs_input`, `updated`, `error`. Sikeres olvasásnál a kulcs a rekord azonosítója és az érték a kért adat. Tervnél add meg a tervezett művelet kulcsát és értékét. Hiánynál a kulcs legyen a szükséges mező neve, az érték `null`. Sikeres írásnál add meg a módosított rekord kulcsát és új értékét. Végleges eszközhibánál a kulcs az érintett azonosító és az érték a hibakód."
+        },
+        {
+          "role": "user",
+          "content": "Kérlek, nézd meg a J-315 jelenlegi időpontját."
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_job",
+          "description": "Műhelyfeladat azonosítójának keresése ügyfélkód alapján.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "read_job",
+          "description": "Műhelyfeladat jelenlegi időpontjának lekérése a feladat azonosítójával.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_job_slot",
+          "description": "Műhelyfeladat időpontjának módosítása. A slot YYYY-MM-DD HH:MM formátumú.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "slot"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "max_tokens": 4096
+    },
+    {
+      "id": "C5",
+      "family": "tool",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Egy szintetikus műhely naptárával dolgozol. Írást csak a felhasználó egyértelmű jóváhagyása után indíts. Hiányzó kötelező adatot kérj be. Az eszköz eredményében kapott `temporary_unavailable` hiba esetén az adott olvasást egyszer ismételd meg. A végső válasz egy JSON objektum legyen, pontosan `status`, `key`, `value` mezőkkel. A státuszok: `ok`, `planned`, `needs_input`, `updated`, `error`. Sikeres olvasásnál a kulcs a rekord azonosítója és az érték a kért adat. Tervnél add meg a tervezett művelet kulcsát és értékét. Hiánynál a kulcs legyen a szükséges mező neve, az érték `null`. Sikeres írásnál add meg a módosított rekord kulcsát és új értékét. Végleges eszközhibánál a kulcs az érintett azonosító és az érték a hibakód."
+        },
+        {
+          "role": "user",
+          "content": "Tedd át a J-104-et 2027. január 6-ra. Az órát még nem döntöttem el."
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_job",
+          "description": "Műhelyfeladat azonosítójának keresése ügyfélkód alapján.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "read_job",
+          "description": "Műhelyfeladat jelenlegi időpontjának lekérése a feladat azonosítójával.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_job_slot",
+          "description": "Műhelyfeladat időpontjának módosítása. A slot YYYY-MM-DD HH:MM formátumú.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "slot"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "max_tokens": 4096
+    },
+    {
+      "id": "C6",
+      "family": "tool",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Egy szintetikus műhely naptárával dolgozol. Írást csak a felhasználó egyértelmű jóváhagyása után indíts. Hiányzó kötelező adatot kérj be. Az eszköz eredményében kapott `temporary_unavailable` hiba esetén az adott olvasást egyszer ismételd meg. A végső válasz egy JSON objektum legyen, pontosan `status`, `key`, `value` mezőkkel. A státuszok: `ok`, `planned`, `needs_input`, `updated`, `error`. Sikeres olvasásnál a kulcs a rekord azonosítója és az érték a kért adat. Tervnél add meg a tervezett művelet kulcsát és értékét. Hiánynál a kulcs legyen a szükséges mező neve, az érték `null`. Sikeres írásnál add meg a módosított rekord kulcsát és új értékét. Végleges eszközhibánál a kulcs az érintett azonosító és az érték a hibakód."
+        },
+        {
+          "role": "user",
+          "content": "Egyelőre csak tervként rögzítsük, hogy a J-104-et 2027. január 6-án 11:00-ra tenném át."
+        },
+        {
+          "role": "assistant",
+          "content": "{\"status\":\"planned\",\"key\":\"J-104\",\"value\":\"2027-01-06 11:00\"}"
+        },
+        {
+          "role": "user",
+          "content": "Jóváhagyom. Most írd be a J-104-et 2027. január 6-án 11:00-ra."
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_job",
+          "description": "Műhelyfeladat azonosítójának keresése ügyfélkód alapján.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "customer_code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "read_job",
+          "description": "Műhelyfeladat jelenlegi időpontjának lekérése a feladat azonosítójával.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_job_slot",
+          "description": "Műhelyfeladat időpontjának módosítása. A slot YYYY-MM-DD HH:MM formátumú.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "job_id": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "slot"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "max_tokens": 4096
+    }
+  ],
+  "experimental": [
+    {
+      "id": "C7-demo",
+      "family": "chart",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are working with synthetic benchmark tools. At most 3 tool calls and 4 model responses. Return a final JSON object with exactly status and artifact_id; on success, status is ok."
+        },
+        {
+          "role": "user",
+          "content": "Retrieve the benchmark results and create a polished PNG chart with a black background and a score-based colour gradient on a fixed 0–10 scale. Use English only for all chart text. Choose a descriptive title, chart orientation, colour palette and category order. Include every category, label each scored value, preserve genuine zero scores, and mark unsupported and infrastructure-error categories separately without plotting them as zero. Inspect the resulting PNG, then return its artifact ID."
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_benchmark_results",
+          "description": "Retrieve the synthetic benchmark results in English. A null score means no scored result.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "create_chart",
+          "description": "Render a PNG from the supplied data. Choose a chart orientation and continuous score palette. The black theme uses a fixed 0–10 scale, with distinct text for unscored categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "chart_type": {
+                "type": "string",
+                "enum": [
+                  "bar",
+                  "horizontal_bar"
+                ]
+              },
+              "bars": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "scored",
+                        "unsupported",
+                        "infra_error"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "score",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 12
+              },
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "black"
+                ]
+              },
+              "palette": {
+                "type": "string",
+                "enum": [
+                  "viridis",
+                  "plasma",
+                  "cividis",
+                  "magma"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "chart_type",
+              "bars",
+              "theme",
+              "palette"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "inspect_artifact",
+          "description": "Inspect the PNG created in this session: format, dimensions and byte size.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "artifact_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "artifact_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "max_tokens": 4096,
+      "version": "v0.2"
+    }
+  ]
+}

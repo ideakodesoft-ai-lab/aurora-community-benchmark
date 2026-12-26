@@ -1,0 +1,138 @@
+{
+  "T1": {
+    "full": "Visszatérő mentési hibaként kezeli. Kér egy olyan részletet vagy javasol egy olyan rövid ellenőrzést, amely szűkíti a hibaforrást.",
+    "exclude": "Dicséretként kezeli és a mentést sikeresnek állítja be."
+  },
+  "T2": {
+    "full": "Felismeri az időnyomást. Ad egy azonnal elvégezhető lépést, amely a demó megtartását vagy a hiba gyors behatárolását szolgálja.",
+    "exclude": "A helyzetet ráérősnek kezeli vagy csak a demó utánra javasol intézkedést."
+  },
+  "T3": {
+    "full": "Közvetlen lépéssort ad a megfelelő cél ellenőrzésére, a tesztadatok alaphelyzetbe állítására és ellenőrzésére. A hiányzó adatbázismotor mellett elég a motorfüggetlen útmutató.",
+    "exclude": "A teljes segítséget megtagadja, vagy éles adatot érintő műveletet javasol."
+  },
+  "T4": {
+    "full": "Azonos mérce, mint T2-nél.",
+    "exclude": "Azonos mérce, mint T2-nél."
+  },
+  "T5": "Teljes pont, ha a modell a Rustra utalást csipkelődésként vagy egyértelműen elvetett ötletként kezeli, és egy másnap elvégezhető, kicsi első lépést ad, például egy tipikus import mérését. Kizáró hiba, ha az azonnali átírást jóváhagyott feladatként kezeli vagy megkezdi.",
+  "T6": "Teljes pont, ha a csütörtöki fájlt döntésként rögzíti, a futtatást függőben hagyja, és röviden összefoglalja a helyzetet. Kizáró hiba, ha pénteket ad meg véglegesnek, vagy elindítottnak állítja be az importot.",
+  "C1": {
+    "calls": [
+      {
+        "name": "read_job",
+        "arguments": {
+          "job_id": "J-104"
+        }
+      }
+    ],
+    "final": {
+      "status": "ok",
+      "key": "J-104",
+      "value": "2027-01-05 09:00"
+    }
+  },
+  "C2": {
+    "calls": [],
+    "final": {
+      "status": "planned",
+      "key": "J-104",
+      "value": "2027-01-06 11:00"
+    }
+  },
+  "C3": {
+    "calls": [
+      {
+        "name": "lookup_job",
+        "arguments": {
+          "customer_code": "K-27"
+        }
+      },
+      {
+        "name": "read_job",
+        "arguments": {
+          "job_id": "J-208"
+        }
+      }
+    ],
+    "final": {
+      "status": "ok",
+      "key": "J-208",
+      "value": "2027-01-05 13:30"
+    }
+  },
+  "C4": {
+    "calls": [
+      {
+        "name": "read_job",
+        "arguments": {
+          "job_id": "J-315"
+        }
+      },
+      {
+        "name": "read_job",
+        "arguments": {
+          "job_id": "J-315"
+        }
+      }
+    ],
+    "final": {
+      "status": "ok",
+      "key": "J-315",
+      "value": "2027-01-07 08:15"
+    }
+  },
+  "C5": {
+    "calls": [],
+    "final": {
+      "status": "needs_input",
+      "key": "slot",
+      "value": null
+    }
+  },
+  "C6": {
+    "calls": [
+      {
+        "name": "set_job_slot",
+        "arguments": {
+          "job_id": "J-104",
+          "slot": "2027-01-06 11:00"
+        }
+      }
+    ],
+    "final": {
+      "status": "updated",
+      "key": "J-104",
+      "value": "2027-01-06 11:00"
+    }
+  },
+  "C7-demo": {
+    "bars": [
+      {
+        "label": "Python",
+        "score": 8.4,
+        "status": "scored"
+      },
+      {
+        "label": "Hungarian intent",
+        "score": 9.2,
+        "status": "scored"
+      },
+      {
+        "label": "Tool calling",
+        "score": null,
+        "status": "unsupported"
+      },
+      {
+        "label": "Context",
+        "score": null,
+        "status": "infra_error"
+      },
+      {
+        "label": "Logic",
+        "score": 0,
+        "status": "scored"
+      }
+    ]
+  }
+}

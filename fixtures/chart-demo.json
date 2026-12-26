@@ -1,0 +1,29 @@
+{
+  "bars": [
+    {
+      "label": "Python",
+      "score": 8.4,
+      "status": "scored"
+    },
+    {
+      "label": "Hungarian intent",
+      "score": 9.2,
+      "status": "scored"
+    },
+    {
+      "label": "Tool calling",
+      "score": null,
+      "status": "unsupported"
+    },
+    {
+      "label": "Context",
+      "score": null,
+      "status": "infra_error"
+    },
+    {
+      "label": "Logic",
+      "score": 0,
+      "status": "scored"
+    }
+  ]
+}
