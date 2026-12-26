@@ -34,6 +34,13 @@
     "events_sha256": null,
     "redactions": []
   },
+  "reviewer": {
+    "type": null,
+    "model": null,
+    "version": null,
+    "blind": null,
+    "notes": null
+  },
   "tasks": [
     {
       "task": "T1",
