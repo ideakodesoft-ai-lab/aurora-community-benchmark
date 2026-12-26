@@ -1,26 +1,51 @@
 # Aurora Community Benchmark — Phase 0
 
-**v0.1 — Feltáró reprodukciós tesztcsomag.** Nem külső környezetben minősített kiadás. [English](README.md) · [Miért „kabát”?](docs/coat.hu.md).
+[English](README.md#english)
 
-A cél az eredeti, magyar nyelvű Phase 0 gyakorlati feladatsor átadása más futtatókörnyezetre. A feladatok, a kabátok, a szintetikus adatok, a naptárpontozás és a Python-tesztek a hitelesített v0.12 csomagból változatlanul kerültek át. A hardverhez kötött folyamatfelügyeletet, GPU-telemetriát és az egyedi modelladaptereket ez a jelölt nem reprodukálja. A mellékelt helyi HTTP-adapter kompatibilitása korlátozott; tényleges külső modellfuttatás még nem történt.
+**v0.1 — Feltáró reprodukciós tesztcsomag (külső környezetben még nem minősített kiadás).** iDea.Kode.Soft / Ada Hybrid Lab. [Miért „kabát”?](docs/coat.hu.md)
 
-## Indítás
+Az eredeti magyar nyelvű Phase 0 feltáró benchmark hordozható kiadása. Célja, hogy más hardveren és más futtatómotorral is vizsgálhatók legyenek a lokális nyelvi modellek gyakorlati képességei. A hitelesített v0.12 archívumból változatlanul átvettük a feladatjegyzéket, a kabátok szövegét, a szintetikus tesztadatokat, a naptárfeladatok pontozását és a Python-teszteket, illetve referenciaimplementációkat. Ez a kiadás **nem** reprodukálja az eredeti hardverspecifikus folyamatfelügyeletet, GPU-telemetriát és az összes modellspecifikus adaptert. A mellékelt helyi HTTP-adapter kompatibilitása szándékosan korlátozott. A hordozható kiadással tényleges modellfuttatás és külső futtatókörnyezet-minősítés még nem történt. DGX Spark- és MLX-adaptert nem mellékelünk; a feladatok és az értékelési anyagok a mellékelt klienstől függetlenül is átültethetők más rendszerbe.
 
-A kliens Linuxon vagy macOS-en futtatható, Python 3.12 javasolt. Hozz létre virtuális környezetet, telepítsd a `requirements.txt` függőségeit, majd futtasd az önellenőrzéseket az angol README szerint. Másold a `metadata.example.json` fájlt `metadata.local.json` néven, és add meg a modell, a kvantálás, a futtatómotor, a chat-sablon, a hardver és a tényleges beállítások adatait. Ismeretlen adatot jelölj ismeretlennek, ne találgass.
+Az integrációval megbízott ember vagy AI-asszisztens kiindulópontja az [AGENTS.md](AGENTS.md). Az eredmények átadásához lásd az [eredményformátum leírását](docs/result-format.md).
 
-A saját helyi inference szerveredet külön indítsd, egy modellt és egy slotot használva, 16 384 token kontextussal, spekulatív generálás/MTP nélkül. A `MANIFEST` változó értéke a külön átadott, elvárt manifest SHA-256 lenyomata legyen. Futtasd először a Bare, majd a Coated-HU profilt külön kimeneti könyvtárba:
+## Gyors indítás (Linux/macOS kliens, Python 3.12 javasolt)
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -B -m unittest -v selftest test_pilot test_coat test_full test_community
+cp metadata.example.json metadata.local.json
+# Szerkeszd a metadata.local.json fájlt, és indítsd el a saját izolált helyi modellszerveredet.
+```
+
+A metaadatokban rögzítsd a modellt, a kvantálást, a futtatómotort, a beszélgetési sablont, a hardvert és a tényleges beállításokat. Ismeretlen adatot jelölj ismeretlennek, ne találgass.
+
+Megbízható Git-commitból indulj ki. Ha rendelkezésre áll külön átadott ellenőrzőösszeg, vesd össze vele a `SHA256SUMS` fájl lenyomatát. A fájlok integritását Linuxon a `sha256sum -c SHA256SUMS`, macOS-en a `shasum -a 256 -c SHA256SUMS` paranccsal ellenőrizd. A `MANIFEST` változó értéke az elvárt manifest SHA-256 lenyomata legyen. Ha külön átadott lenyomat nélkül, megbízható Git-commitból dolgozol, a következő parancs csak helyi ellenőrzési alapot hoz létre, nem a hitelesség független bizonyítékát:
+
+```sh
+MANIFEST=$(python -c 'import hashlib; print(hashlib.sha256(open("SHA256SUMS","rb").read()).hexdigest())')
+```
+
+A szerver legyen elérhető a 127.0.0.1 címen, és a válaszában pontosan a `--model` kapcsolóval megadott modellazonosítót adja vissza. Egy betöltött modellt, egy kiszolgálási helyet (slot), 16 384 tokenes kontextust és kikapcsolt spekulatív generálást/MTP-t használj. Dokumentáld a tényleges reasoning-beállításokat és a beszélgetési sablont. Először a Bare, majd a Coated-HU profilt futtasd, külön kimeneti könyvtárba:
 
 ```sh
 python -B run.py --manifest-sha256 "$MANIFEST" --model YOUR_API_MODEL_ID --port 8080 --profile bare --metadata metadata.local.json --output runs/bare
 python -B run.py --manifest-sha256 "$MANIFEST" --model YOUR_API_MODEL_ID --port 8080 --profile coated-hu --metadata metadata.local.json --output runs/coated-hu
 ```
 
-A DGX Spark és az MLX futtatóadapterét nem mellékeljük; a tesztkészlet saját környezethez is átültethető. Az integrációval megbízott ember vagy AI-asszisztens kiindulópontja az [AGENTS.md](AGENTS.md). Az adapter 127.0.0.1-en ér el OpenAI-kompatibilis alakú, nem streamelt végpontot. Nem minden kompatibilisnek nevezett backend használ azonos protokollt. A `--check-input-tokens` kapcsoló a llama.cpp saját ellenőrző végpontját igényli; nélküle a tényleges kontextuskeret nincs függetlenül ellenőrizve. Az adapter szerződését és eltérési határait az [integrációs leírás](docs/integration.md) tartalmazza.
+A `--check-input-tokens` kapcsoló a llama.cpp saját tokenszámláló végpontját igényli; nélküle a tényleges bemeneti tokenkeret nincs függetlenül ellenőrizve. A kliens a következő paramétereket kéri: `seed=17`, `temperature=0.3`, `top_p=0.95`, `reasoning_effort=low`, `cache_prompt=false`. Ezek kért beállítások, nem bizonyítékai annak, hogy a futtatómotor pontosan így működik. A T/C/C7 válaszok tokenkorlátja 4096, a P feladatoké 8192. Minden feladat friss beszélgetésből indul. Eszközhasználatnál legfeljebb négy forduló és három továbbított hívás engedélyezett. A profil kliensoldali időkorlátja 3600 másodperc (már betöltött szerver, csak a kliens feladatciklusa). Nincs automatikus újrapróbálkozás, kivéve a feladatban meghatározott, modell által kezdeményezett ismételt hívást. Az adapter nem streamelt, OpenAI-kompatibilis alakú végpontot vár; nem minden ilyen backend működik azonos módon. Részletek: [integrációs követelmények](docs/integration.md).
 
-## Mit kapunk?
+## Értékelés és bizonyítékok
 
-A 17 pontozott feladat maximális összpontja 170: szándékértés 60, eszközhasználat 60, Python 50. A C7 diagramkészítés külön, pontozatlan demonstráció. Az [eredményátadási útmutató](docs/result-format.md) és az `examples/result-envelope.json` üres minta segíti a külső eredmények összevetését. A `summary.json` és `events.jsonl` a nyers bizonyítékokat és az előzetes naptárpontozást rögzíti. A teljes pontszámhoz külön vak értékelés és izolált Python-tesztelés szükséges. A technikai kiesés nem automatikusan nulla pont. A részletes értékelési szempontrendszert az [értékelési útmutató](docs/evaluation.md) és az eredeti magyar feladatspecifikációk tartalmazzák.
+A 17 pontozott feladat maximális összpontszáma 170: szándékértelmezés (T) 60, eszközhasználat (C) 60, Python (P) 50 pont. A C7 diagramkészítés külön, pontozatlan szintetikus demonstráció. A `events.jsonl` a kéréseket és a base64-kódolt nyers válaszokat, a `summary.json` a végső szöveget, az eszközeseményeket, az előzetes naptárpontozást, a tokenhasználatot és a C7 artefaktum hashét rögzíti. A teljes adatgyűjtés nem jelenti automatikusan a feladatok sikeres teljesítését. A hiányzó, nem támogatott vagy infrastruktúrahiba miatt kieső eredmény nem automatikusan nulla pont. A teljes pontszámhoz külön vak értékelés és izolált Python-funkcionalitási tesztelés szükséges; ez a kiadás nem készít automatikusan összpontszámot.
 
-A generált Python-kódot soha ne futtasd a gazdagépen. A külön értékelő nem root x86-64 Ubuntu, Python 3.12 és Bubblewrap környezetet igényel, sikeres referencia-előellenőrzéssel; ellenséges kód elleni teljes körű védelemre nem minősített. A modell nem kap valós naptárat, shellt, fájlrendszer-hozzáférést vagy referenciaanyagokat. Megosztás előtt a naplókból távolítsd el a privát adatokat, beleértve a nyers reasoning tartalmat is. A nyilvános hozzáférés nem jelent automatikusan nyílt forráskódú licencet. Általános újrafelhasználási licenc még nincs kiválasztva; a megállapodott kutatási együttműködésen túli adaptációról és továbbterjesztésről egyeztess a projekt gazdájával. A csomag nem külső futtatókörnyezetre vagy biztonságra minősített termék.
+Az [értékelési útmutató](docs/evaluation.md) és az eredeti magyar feladatspecifikációk tartalmazzák a pontozási szabályokat. Az [eredményátadási útmutató](docs/result-format.md) és az [üres JSON-minta](examples/result-envelope.json) segíti a külső eredmények összevetését.
 
-Kutatási előzetes: https://github.com/ideakodesoft-ai-lab/aurora-research-preview-hu
+## Biztonság, adatkezelés és felhasználási feltételek
+
+A modellnek ne adj hozzáférést a repository böngészéséhez, az értékelői referenciaanyagokhoz, valós naptárhoz, parancsértelmezőhöz (shell) vagy fájlrendszerhez. A mellékelt memóriabeli eszközök szintetikusak. A generált Python-kódot soha ne futtasd közvetlenül a gazdagépen. Az eredeti külön Bubblewrap-értékelőhöz nem root jogosultságú x86-64 Ubuntu, Python 3.12 és sikeres referencia-előellenőrzés szükséges. Az értékelő nem minősített, ellenséges kód elleni teljes körű védelemre alkalmas rendszer; ne kerüld meg a korlátozásait. Nem megbízható kódhoz használj eldobható, izolált gépet.
+
+Csak megtisztított kimeneteket, modell- és futtatókörnyezeti metaadatokat, valamint az összehasonlításhoz szükséges hasheket oszd meg; a nyers válaszok gondolkodási nyomokat (reasoning) is tartalmazhatnak. A nyilvános hozzáférés nem jelent automatikusan nyílt forráskódú licencet. Általános újrafelhasználási licenc még nincs kiválasztva; a megállapodott kutatási együttműködésen túli adaptációról és továbbterjesztésről egyeztess a projekt gazdájával. A csomagot jelen állapotában adjuk közre, külső futtatókörnyezeti kompatibilitási garancia és biztonsági minősítés nélkül.
+
+Magyar kutatási előzetes: https://github.com/ideakodesoft-ai-lab/aurora-research-preview-hu
