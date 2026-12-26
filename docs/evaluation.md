@@ -7,6 +7,12 @@ The archived `sources/*-v0.2.md` specifications are historical originals. Their 
 - P1–P5: 10 each: four functional groups ×1.75, format 1, code readability 1, structure 1. See `sources/python-v0.2.md`. Quality remains a separate blind judgment, not inferred from passing tests.
 - C7: separately record automated artifact check, native event path and actual PNG SHA-256; no points.
 
+## Blind review handoff
+
+The T judgments and P readability/structure judgments need a reviewer separate from the integration run. Use a fresh human or AI review context and supply only the applicable task, official scoring guidance, anonymized final response/code and an anonymous identifier. Hide model/profile, timing, reasoning, runtime metadata and run identity. Keep the mapping separate until judgments are finalized. An assistant that has seen the run's identity-to-answer mapping or other identifying run data is not its blind reviewer; access to the official scoring criteria alone is not disqualifying. If blinding cannot be achieved, mark the review as non-blind or pending rather than claiming equivalence. Public benchmark material is not a secret holdout; report known prior exposure and keep integration sessions separate from test sessions.
+
+## Functional evaluation
+
 Separate Python evaluator (only on non-root Ubuntu x86-64 with Python 3.12 and Bubblewrap, preferably disposable offline VM):
 
 ```sh
